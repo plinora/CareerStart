@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Диалог с {{ other_user.full_name or other_user.email }}</h4>
+                    <a href="{{ url_for('conversations') }}" class="btn btn-sm btn-secondary">← Назад к диалогам</a>
+                </div>
+                <div class="card-body" style="height: 400px; overflow-y: auto;">
+                    {% for msg in messages %}
+                        <div class="mb-3 {% if msg.sender_id == current_user.id %}text-end{% endif %}">
+                            <div class="d-inline-block p-2 rounded {% if msg.sender_id == current_user.id %}bg-primary text-white{% else %}bg-light{% endif %}" 
+                                 style="max-width: 75%;">
+                                <small class="d-block text-muted mb-1">{{ msg.sender.full_name or msg.sender.email }}</small>
+                                {{ msg.content }}
+                                <small class="d-block text-muted mt-1" style="font-size: 10px;">
+                                    {{ msg.created_at.strftime('%d.%m.%Y %H:%M') }}
+                                </small>
+                            </div>
+                        </div>
+                    {% else %}
+                        <p class="text-center text-muted">Нет сообщений. Начните диалог!</p>
+                    {% endfor %}
+                </div>
+                <div class="card-footer">
+                    <form method="POST" action="{{ url_for('send_message') }}">
+                        <input type="hidden" name="receiver_id" value="{{ other_user.id }}">
+                        <div class="input-group">
+                            <textarea class="form-control" name="content" placeholder="Напишите сообщение..." rows="2" required></textarea>
+                            <button type="submit" class="btn btn-primary">Отправить</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

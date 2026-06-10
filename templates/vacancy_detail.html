@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+
+</body>{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <a href="{{ url_for('vacancies_list') }}" class="btn btn-outline-secondary mb-3">
+                        ← Назад к вакансиям
+                    </a>
+
+                    <h1 class="card-title">{{ vacancy.title }}</h1>
+                    <h5 class="text-muted mb-3">
+                        <i class="fas fa-building"></i> {{ vacancy.employer.company_name or vacancy.employer.full_name }}
+                    </h5>
+
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <span class="badge bg-primary fs-6 p-2"><i class="fas fa-ruble-sign"></i> {{ vacancy.salary }}</span>
+                        </div>
+                        <div class="col-md-4">
+                            <span class="badge bg-secondary fs-6 p-2"><i class="fas fa-map-marker-alt"></i> {{ vacancy.location }}</span>
+                        </div>
+                        <div class="col-md-4">
+                            <span class="badge bg-info fs-6 p-2"><i class="fas fa-clock"></i> {{ vacancy.employment_type }}</span>
+                        </div>
+                    </div>
+
+                    <h4>Описание вакансии</h4>
+                    <p class="lead">{{ vacancy.description }}</p>
+
+                    <h4>Требования</h4>
+                    <p>{{ vacancy.requirements or 'Не указаны' }}</p>
+
+                    <hr>
+
+                    {% if current_user.is_authenticated and current_user.role == 'graduate' %}
+                        {% if has_applied %}
+                            <div class="alert alert-success">
+                                <i class="fas fa-check-circle"></i> Вы уже откликнулись на эту вакансию
+                            </div>
+                        {% else %}
+                            <form method="POST" action="{{ url_for('apply', vacancy_id=vacancy.id) }}">
+                                <div class="mb-3">
+                                    <label for="cover_letter" class="form-label">Сопроводительное письмо</label>
+                                    <textarea class="form-control" id="cover_letter" name="cover_letter" rows="4"
+                                              placeholder="Расскажите о себе, почему вы подходите на эту позицию..."></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-paper-plane"></i> Откликнуться
+                                </button>
+                            </form>
+                        {% endif %}
+                    {% elif not current_user.is_authenticated %}
+                        <div class="alert alert-info">
+                            <a href="{{ url_for('login') }}">Войдите</a> или <a href="{{ url_for('register') }}">зарегистрируйтесь</a>,
+                            чтобы откликнуться на вакансию
+                        </div>
+                    {% elif current_user.role == 'employer' and current_user.id == vacancy.employer_id %}
+                        <div class="alert alert-secondary">
+                            <i class="fas fa-chart-line"></i> Вы — автор этой вакансии.
+                            <a href="{{ url_for('my_applications') }}">Посмотрите отклики</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+</html>

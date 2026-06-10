@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1 class="text-white mb-4">Модерация вакансий</h1>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Название</th>
+                            <th>Компания</th>
+                            <th>Работодатель</th>
+                            <th>Дата создания</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for vacancy in vacancies %}
+                        <tr>
+                            <td>{{ vacancy.id }}</td>
+                            <td><strong>{{ vacancy.title }}</strong></td>
+                            <td>{{ vacancy.employer.company_name or vacancy.employer.full_name }}</td>
+                            <td>{{ vacancy.employer.email }}</td>
+                            <td>{{ vacancy.created_at.strftime('%d.%m.%Y') }}</td>
+                            <td>
+                                {% if vacancy.status == 'pending' %}
+                                    <span class="badge bg-warning text-dark">⏳ На модерации</span>
+                                {% elif vacancy.status == 'active' %}
+                                    <span class="badge bg-success">✅ Опубликована</span>
+                                {% else %}
+                                    <span class="badge bg-danger">❌ Отклонена</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <!-- Кнопка ПОЛНОГО ПРОСМОТРА -->
+                                    <a href="{{ url_for('admin_preview_vacancy', id=vacancy.id) }}" class="btn btn-info">
+                                        👁️ Полный просмотр
+                                    </a>
+
+                                    {% if vacancy.status == 'pending' %}
+                                        <a href="{{ url_for('approve_vacancy', id=vacancy.id) }}" class="btn btn-success"
+                                           onclick="return confirm('Одобрить вакансию {{ vacancy.title }}?')">
+                                            ✅ Одобрить
+                                        </a>
+                                        <a href="{{ url_for('reject_vacancy', id=vacancy.id) }}" class="btn btn-danger"
+                                           onclick="return confirm('Отклонить вакансию {{ vacancy.title }}?')">
+                                            ❌ Отклонить
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center">Нет вакансий для модерации</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Легенда статусов -->
+    <div class="card mt-3">
+        <div class="card-body">
+            <h6>Статусы вакансий:</h6>
+            <ul class="list-inline mb-0">
+                <li class="list-inline-item"><span class="badge bg-warning text-dark">⏳ На модерации</span> — ожидает проверки администратором</li>
+                <li class="list-inline-item ms-3"><span class="badge bg-success">✅ Опубликована</span> — видна выпускникам</li>
+                <li class="list-inline-item ms-3"><span class="badge bg-danger">❌ Отклонена</span> — не прошла модерацию</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

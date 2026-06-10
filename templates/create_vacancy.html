@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title">Новая вакансия</h3>
+                    <p class="text-muted">После создания вакансия будет отправлена на модерацию администратору</p>
+                    
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="title" class="form-label">Название должности *</label>
+                            <input type="text" class="form-control" id="title" name="title" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Описание вакансии *</label>
+                            <textarea class="form-control" id="description" name="description" rows="4" required></textarea>
+                            <div class="form-text">Обязанности, условия работы, что нужно делать</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="requirements" class="form-label">Требования к кандидату</label>
+                            <textarea class="form-control" id="requirements" name="requirements" rows="3"></textarea>
+                            <div class="form-text">Навыки, образование, опыт работы</div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="salary" class="form-label">Зарплата</label>
+                                <input type="text" class="form-control" id="salary" name="salary" placeholder="от 80 000 руб.">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="location" class="form-label">Местоположение</label>
+                                <input type="text" class="form-control" id="location" name="location" placeholder="Москва, удаленно">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="employment_type" class="form-label">Тип занятости</label>
+                            <select class="form-control" id="employment_type" name="employment_type">
+                                <option value="Полная занятость">Полная занятость</option>
+                                <option value="Частичная занятость">Частичная занятость</option>
+                                <option value="Стажировка">Стажировка</option>
+                                <option value="Проектная работа">Проектная работа</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Создать вакансию
+                        </button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Отмена</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

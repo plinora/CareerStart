@@ -1,0 +1,24 @@
+{% for vacancy in vacancies %}
+<div class="col-md-4 mb-4">
+    <div class="card h-100">
+        <div class="card-body">
+            <h5 class="card-title">{{ vacancy.title }}</h5>
+            <h6 class="card-subtitle mb-2 text-muted">
+                <i class="fas fa-building"></i> {{ vacancy.employer.company_name or vacancy.employer.full_name }}
+            </h6>
+            <p class="card-text">{{ vacancy.description[:100] }}...</p>
+            <div class="d-flex justify-content-between">
+                <span class="badge bg-primary">{{ vacancy.salary }}</span>
+                <span class="badge bg-secondary">{{ vacancy.location }}</span>
+            </div>
+        </div>
+        <div class="card-footer bg-transparent">
+            <a href="{{ url_for('vacancy_detail', id=vacancy.id) }}" class="btn btn-outline-primary w-100">Подробнее</a>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="col-12">
+    <div class="alert alert-info">Ничего не найдено</div>
+</div>
+{% endfor %}

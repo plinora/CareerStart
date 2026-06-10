@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1 class="text-white mb-4">Личный кабинет</h1>
+    
+    <!-- Статистика -->
+    <div class="row mb-4">
+        {% if current_user.role == 'graduate' %}
+            <div class="col-md-6">
+                <div class="stat-card">
+                    <i class="fas fa-paper-plane"></i>
+                    <h3>{{ applications_count }}</h3>
+                    <p>Отправлено откликов</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="stat-card">
+                    <i class="fas fa-briefcase"></i>
+                    <h3>{{ active_vacancies_count }}</h3>
+                    <p>Актуальных вакансий</p>
+                </div>
+            </div>
+        {% elif current_user.role == 'employer' %}
+            <div class="col-md-6">
+                <div class="stat-card">
+                    <i class="fas fa-briefcase"></i>
+                    <h3>{{ vacancies_count }}</h3>
+                    <p>Создано вакансий</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="stat-card">
+                    <i class="fas fa-users"></i>
+                    <h3>{{ applications_count }}</h3>
+                    <p>Получено откликов</p>
+                </div>
+            </div>
+        {% else %}
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <i class="fas fa-users"></i>
+                    <h3>{{ users_count }}</h3>
+                    <p>Пользователей</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <i class="fas fa-briefcase"></i>
+                    <h3>{{ vacancies_count }}</h3>
+                    <p>Вакансий</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <i class="fas fa-paper-plane"></i>
+                    <h3>{{ applications_count }}</h3>
+                    <p>Откликов</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Информация о пользователе -->
+    <div class="card">
+        <div class="card-body">
+            <h4>Данные профиля</h4>
+            <table class="table">
+                <tr>
+                    <th>ФИО:</th>
+                    <td>{{ current_user.full_name or 'Не указано' }}</td>
+                </tr>
+                <tr>
+                    <th>Email:</th>
+                    <td>{{ current_user.email }}</td>
+                </tr>
+                <tr>
+                    <th>Телефон:</th>
+                    <td>{{ current_user.phone or 'Не указан' }}</td>
+                </tr>
+                {% if current_user.role == 'graduate' %}
+                <tr>
+                    <th>Специальность:</th>
+                    <td>{{ current_user.specialty or 'Не указана' }}</td>
+                </tr>
+                <tr>
+                    <th>Год выпуска:</th>
+                    <td>{{ current_user.graduation_year or 'Не указан' }}</td>
+                </tr>
+                <tr>
+                    <th>Статус:</th>
+                    <td>
+                        <span class="badge bg-{{ 'success' if current_user.status == 'Трудоустроен' else 'warning' }}">
+                            {{ current_user.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% elif current_user.role == 'employer' %}
+                <tr>
+                    <th>Компания:</th>
+                    <td>{{ current_user.company_name or 'Не указана' }}</td>
+                </tr>
+                <tr>
+                    <th>Описание компании:</th>
+                    <td>{{ current_user.company_description or 'Не указано' }}</td>
+                </tr>
+                <tr>
+                    <th colspan="2">
+                        <a href="{{ url_for('create_vacancy') }}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Создать вакансию
+                        </a>
+                    </th>
+                </tr>
+                {% endif %}
+            </table>
+        </div>
+    </div>
+    
+    <!-- Кнопки действий -->
+    <div class="mt-4">
+        <a href="{{ url_for('my_applications') }}" class="btn btn-outline-light">
+            <i class="fas fa-list"></i> Мои отклики
+        </a>
+    </div>
+    <div class="mt-4">
+    <a href="{{ url_for('edit_profile') }}" class="btn btn-warning">
+        <i class="fas fa-edit"></i> Редактировать профиль
+    </a>
+    <a href="{{ url_for('my_applications') }}" class="btn btn-outline-light">
+        <i class="fas fa-list"></i> Мои отклики
+    </a>
+</div>
+</div>
+{% endblock %}

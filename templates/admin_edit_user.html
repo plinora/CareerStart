@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title">Редактирование пользователя</h3>
+                    <p class="text-muted">{{ user.email }}</p>
+                    
+                    <form method="POST">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>ФИО</label>
+                                <input type="text" name="full_name" class="form-control" value="{{ user.full_name or '' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Телефон</label>
+                                <input type="text" name="phone" class="form-control" value="{{ user.phone or '' }}">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Роль</label>
+                                <select name="role" class="form-control">
+                                    <option value="graduate" {% if user.role == 'graduate' %}selected{% endif %}>Выпускник</option>
+                                    <option value="employer" {% if user.role == 'employer' %}selected{% endif %}>Работодатель</option>
+                                    <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Администратор</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check mt-4">
+                                    <input type="checkbox" name="is_active" class="form-check-input" {% if user.is_active %}checked{% endif %}>
+                                    <label class="form-check-label">Активен</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if user.role == 'graduate' %}
+                        <hr>
+                        <h5>Данные выпускника</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Специальность</label>
+                                <input type="text" name="specialty" class="form-control" value="{{ user.specialty or '' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Год выпуска</label>
+                                <input type="number" name="graduation_year" class="form-control" value="{{ user.graduation_year or '' }}">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label>Статус трудоустройства</label>
+                            <select name="status" class="form-control">
+                                <option value="Ищет работу" {% if user.status == 'Ищет работу' %}selected{% endif %}>Ищет работу</option>
+                                <option value="Трудоустроен" {% if user.status == 'Трудоустроен' %}selected{% endif %}>Трудоустроен</option>
+                                <option value="На стажировке" {% if user.status == 'На стажировке' %}selected{% endif %}>На стажировке</option>
+                            </select>
+                        </div>
+                        {% elif user.role == 'employer' %}
+                        <hr>
+                        <h5>Данные работодателя</h5>
+                        <div class="mb-3">
+                            <label>Название компании</label>
+                            <input type="text" name="company_name" class="form-control" value="{{ user.company_name or '' }}">
+                        </div>
+                        <div class="mb-3">
+                            <label>Описание компании</label>
+                            <textarea name="company_description" class="form-control" rows="3">{{ user.company_description or '' }}</textarea>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mt-3">
+                            <button type="submit" class="btn btn-primary">Сохранить</button>
+                            <a href="{{ url_for('admin_users') }}" class="btn btn-secondary">Отмена</a>
+                            <a href="{{ url_for('admin_delete_user', id=user.id) }}" class="btn btn-danger float-end" 
+                               onclick="return confirm('Удалить пользователя {{ user.email }}?')">Удалить</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

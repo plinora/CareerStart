@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1 class="text-white mb-4">
+        {% if current_user.role == 'employer' %}
+            Отклики на мои вакансии
+        {% else %}
+            Мои отклики
+        {% endif %}
+    </h1>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Вакансия</th>
+                            <th>Компания</th>
+                            <th>Студент</th>
+                            <th>Дата отклика</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in applications %}
+                        <tr>
+                            <td><strong>{{ app.vacancy.title }}</strong></td>
+                            <td>{{ app.vacancy.employer.company_name or app.vacancy.employer.full_name }}</td>
+                            <td>
+                                {% if current_user.role == 'employer' %}
+                                    {{ app.graduate.full_name or app.graduate.email }}<br>
+                                    <small class="text-muted">{{ app.graduate.specialty or '—' }}</small>
+                                {% else %}
+                                    {{ app.vacancy.employer.company_name or app.vacancy.employer.full_name }}
+                                {% endif %}
+                            </td>
+                            <td>{{ app.created_at.strftime('%d.%m.%Y') }}</td>
+                            <td>
+                                {% if app.status == 'pending' %}
+                                    <span class="badge bg-warning text-dark">На рассмотрении</span>
+                                {% elif app.status == 'accepted' %}
+                                    <span class="badge bg-success">Приглашение</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Отказ</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if current_user.role == 'employer' %}
+                                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                                            data-bs-target="#messageModal"
+                                            data-receiver-id="{{ app.graduate.id }}"
+                                            data-receiver-name="{{ app.graduate.full_name or app.graduate.email }}"
+                                            data-vacancy-id="{{ app.vacancy.id }}">
+                                        <i class="fas fa-envelope"></i> Написать
+                                    </button>
+                                {% else %}
+                                    <a href="{{ url_for('vacancy_detail', id=app.vacancy.id) }}" class="btn btn-sm btn-outline-primary">
+                                        Подробнее
+                                    </a>
+                                {% endif %}
+                             </td>
+                         </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center">
+                                {% if current_user.role == 'employer' %}
+                                    Пока нет откликов на ваши вакансии
+                                {% else %}
+                                    Пока нет откликов
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для отправки сообщения (только для работодателя) -->
+{% if current_user.role == 'employer' %}
+<div class="modal fade" id="messageModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('send_message') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Сообщение для <span id="receiverName"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="receiver_id" id="receiverId">
+                    <input type="hidden" name="vacancy_id" id="vacancyId">
+                    <div class="mb-3">
+                        <label class="form-label">Текст сообщения</label>
+                        <textarea class="form-control" name="content" rows="4" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Отправить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const messageModal = document.getElementById('messageModal');
+    messageModal.addEventListener('show.bs.modal', function(event) {
+        const button = event.relatedTarget;
+        const receiverId = button.getAttribute('data-receiver-id');
+        const receiverName = button.getAttribute('data-receiver-name');
+        const vacancyId = button.getAttribute('data-vacancy-id');
+
+        document.getElementById('receiverId').value = receiverId;
+        document.getElementById('receiverName').textContent = receiverName;
+        document.getElementById('vacancyId').value = vacancyId;
+    });
+</script>
+{% endif %}
+{% endblock %}
